@@ -247,6 +247,25 @@ declare class AbrovaPush {
   onMessage(callback: OnMessageCallback): () => void;
 
   /**
+   * Whether this phone shows the app's notifications. False when the user blocked them or has not answered yet:
+   * pushes still arrive but are not shown. Abrova also tells the server, so the Console shows these devices and
+   * why their messages were not seen.
+   */
+  areNotificationsEnabled(): Promise<boolean>;
+
+  /**
+   * Opens this app's notification settings, where the user can turn notifications back on (an app can't do it
+   * itself). Resolves false if no settings page could be opened.
+   */
+  openNotificationSettings(): Promise<boolean>;
+
+  /**
+   * Called when notifications are turned on or off (checked at init and each time the app comes back to the
+   * front, e.g. from Settings). Show your own "Turn on notifications" hint and call openNotificationSettings().
+   */
+  onNotificationPermissionChanged(callback: (enabled: boolean) => void): () => void;
+
+  /**
    * Set callback for connection state changes
    */
   onConnectionState(callback: OnConnectionStateCallback): () => void;

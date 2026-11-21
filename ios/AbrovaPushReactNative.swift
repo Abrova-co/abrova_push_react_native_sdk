@@ -59,7 +59,8 @@ class AbrovaPushReactNative: RCTEventEmitter {
             "onInboxMessageReceived",
             "onInboxMessageStatusChanged",
             "onABTestVariantAssigned",
-            "onABTestError"
+            "onABTestError",
+            "onNotificationPermissionChanged"
         ]
     }
 
@@ -113,6 +114,11 @@ class AbrovaPushReactNative: RCTEventEmitter {
         AbrovaPush.shared.delegate = self
 
         AbrovaPush.shared.initialize(config: config)
+
+        // Notifications turned on or off (e.g. back from Settings).
+        AbrovaPush.shared.setNotificationPermissionListener { [weak self] enabled in
+            self?.emitEvent("onNotificationPermissionChanged", body: enabled)
+        }
 
         // Set up callbacks
         AbrovaPush.shared.setInboxCallback(self)
@@ -528,6 +534,18 @@ class AbrovaPushReactNative: RCTEventEmitter {
     func clearABTestCache(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
         AbrovaPush.shared.clearABTestCache()
         resolve(nil)
+    }
+
+    // MARK: - Notifications turned off
+
+    @objc(areNotificationsEnabled:rejecter:)
+    func areNotificationsEnabled(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        AbrovaPush.shared.areNotificationsEnabled { enabled in resolve(enabled) }
+    }
+
+    @objc(openNotificationSettings:rejecter:)
+    func openNotificationSettings(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        DispatchQueue.main.async { resolve(AbrovaPush.shared.openNotificationSettings()) }
     }
 
     // MARK: - Event Emission

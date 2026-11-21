@@ -606,6 +606,8 @@ export interface InAppMessageContent {
   textColor?: string;
   /** Action buttons */
   buttons: InAppButton[];
+  /** Banner only: 'top' (default) or 'bottom', as chosen in the Console */
+  position?: 'top' | 'bottom';
 }
 
 /**
@@ -928,6 +930,31 @@ class AbrovaPush {
     return this.addEventListener('onMessage', (data: any) => {
       callback(this.parseMessage(data));
     });
+  }
+
+  /**
+   * Whether this phone shows the app's notifications. False when the user blocked them or has not answered yet:
+   * pushes still arrive but are not shown. Abrova also tells the server, so the Console shows these devices and
+   * why their messages were not seen.
+   */
+  async areNotificationsEnabled(): Promise<boolean> {
+    return (await AbrovaPushNative.areNotificationsEnabled()) === true;
+  }
+
+  /**
+   * Opens this app's notification settings, where the user can turn notifications back on (an app can't do it
+   * itself). Resolves false if no settings page could be opened.
+   */
+  async openNotificationSettings(): Promise<boolean> {
+    return (await AbrovaPushNative.openNotificationSettings()) === true;
+  }
+
+  /**
+   * Called when notifications are turned on or off (checked at init and each time the app comes back to the
+   * front, e.g. from Settings). Show your own "Turn on notifications" hint and call openNotificationSettings().
+   */
+  onNotificationPermissionChanged(callback: (enabled: boolean) => void): () => void {
+    return this.addEventListener('onNotificationPermissionChanged', (enabled: any) => callback(enabled === true));
   }
 
   /**

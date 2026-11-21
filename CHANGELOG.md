@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.24] - 2026-11-22
+Requires `abrova-push-android:0.1.24` and `AbrovaPushSDK ~> 0.1.23`.
+### Added
+- Notifications turned off: `AbrovaPush.areNotificationsEnabled()`, `openNotificationSettings()` and
+  `onNotificationPermissionChanged((enabled) => …)` (checked at init and each time the app comes back to the front).
+  The native SDKs also tell Abrova, so the Console shows these devices and why their messages were not seen.
+- In-app messages update at once: when you publish or change one in the Console, open apps show it within a minute.
+- `InAppMessageContent.position` (`'top'` or `'bottom'`).
+### Changed
+- The built-in in-app display (native) looks like the Console's preview; see the Android 0.1.24 and iOS 0.1.23 notes.
+
 ## [0.1.23] - 2026-11-18
 
 Requires `abrova-push-android:0.1.23` and `AbrovaPushSDK ~> 0.1.22`.

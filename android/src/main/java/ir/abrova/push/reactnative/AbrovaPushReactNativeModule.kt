@@ -103,6 +103,11 @@ class AbrovaPushReactNativeModule(reactContext: ReactApplicationContext) :
             // Initialize native SDK
             AbrovaPush.init(reactApplicationContext, config)
 
+            // Notifications turned on or off (e.g. back from Settings).
+            AbrovaPush.setNotificationPermissionListener { enabled ->
+                sendEvent("onNotificationPermissionChanged", enabled)
+            }
+
             // Set up callbacks to forward events to React Native
             AbrovaPush.setCallback(object : AbrovaPushCallbackAdapter() {
                 override fun onMessageReceived(message: AbrovaPushMessage) {
@@ -949,6 +954,24 @@ class AbrovaPushReactNativeModule(reactContext: ReactApplicationContext) :
         try {
             AbrovaPush.openServiceNotificationSettings()
             promise.resolve(null)
+        } catch (e: Exception) {
+            promise.reject("NOTIFICATION_ERROR", e.message)
+        }
+    }
+
+    @ReactMethod
+    fun areNotificationsEnabled(promise: Promise) {
+        try {
+            promise.resolve(AbrovaPush.areNotificationsEnabled())
+        } catch (e: Exception) {
+            promise.reject("NOTIFICATION_ERROR", e.message)
+        }
+    }
+
+    @ReactMethod
+    fun openNotificationSettings(promise: Promise) {
+        try {
+            promise.resolve(AbrovaPush.openNotificationSettings())
         } catch (e: Exception) {
             promise.reject("NOTIFICATION_ERROR", e.message)
         }

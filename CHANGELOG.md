@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.25] - 2026-11-23
+Requires `abrova-push-android:0.1.25` and `AbrovaPushSDK ~> 0.1.24`.
+### Added
+- In-app messages whose trigger is "App open" or "Session start" now show by themselves. Before, they showed only if
+  the app called `triggerInAppOnAppOpen()` itself. Apps that still call it are fine: a second trigger within a few
+  seconds is ignored, so nothing shows twice. `autoInAppTriggers: false` in the config keeps the old behaviour.
+- `askNotificationPermission: false` in the config: the SDK never asks for permission to show notifications; call
+  `AbrovaPush.requestNotificationPermission()` at the moment that suits your app. Default `true` (unchanged).
+### Changed
+- `onNotificationPermissionChanged` calls back once right away with the current state, then on every change.
+### Fixed
+- On Android the permission prompt could appear before `init`; it now waits for `init`.
+
 ## [0.1.24] - 2026-11-22
 Requires `abrova-push-android:0.1.24` and `AbrovaPushSDK ~> 0.1.23`.
 ### Added

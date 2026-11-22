@@ -97,7 +97,11 @@ class AbrovaPushReactNativeModule(reactContext: ReactApplicationContext) :
                 wrapperSdkName = if (configMap.hasKey("wrapperSdkName")) configMap.getString("wrapperSdkName") else null,
                 wrapperSdkVersion = if (configMap.hasKey("wrapperSdkVersion")) configMap.getString("wrapperSdkVersion") else null,
                 sendDiagnostics = if (configMap.hasKey("sendDiagnostics") && !configMap.isNull("sendDiagnostics"))
-                    configMap.getBoolean("sendDiagnostics") else true
+                    configMap.getBoolean("sendDiagnostics") else true,
+                askNotificationPermission = if (configMap.hasKey("askNotificationPermission") && !configMap.isNull("askNotificationPermission"))
+                    configMap.getBoolean("askNotificationPermission") else true,
+                autoInAppTriggers = if (configMap.hasKey("autoInAppTriggers") && !configMap.isNull("autoInAppTriggers"))
+                    configMap.getBoolean("autoInAppTriggers") else true
             )
 
             // Initialize native SDK
@@ -963,6 +967,16 @@ class AbrovaPushReactNativeModule(reactContext: ReactApplicationContext) :
     fun areNotificationsEnabled(promise: Promise) {
         try {
             promise.resolve(AbrovaPush.areNotificationsEnabled())
+        } catch (e: Exception) {
+            promise.reject("NOTIFICATION_ERROR", e.message)
+        }
+    }
+
+    @ReactMethod
+    fun requestNotificationPermission(promise: Promise) {
+        try {
+            reactApplicationContext.currentActivity?.let { AbrovaPush.requestNotificationPermission(it) }
+            promise.resolve(null)
         } catch (e: Exception) {
             promise.reject("NOTIFICATION_ERROR", e.message)
         }

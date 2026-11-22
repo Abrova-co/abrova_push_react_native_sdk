@@ -40,6 +40,19 @@ export interface AbrovaPushConfig {
    */
   sendDiagnostics?: boolean;
   /**
+   * Ask for permission to show notifications by itself (default: true): Android when one of the app's screens is
+   * shown after init, iOS during register(). False: the SDK never asks; call requestNotificationPermission() at the
+   * moment that suits your app.
+   */
+  askNotificationPermission?: boolean;
+  /**
+   * Show in-app messages whose trigger is "App open" or "Session start" by themselves (default: true): "App open"
+   * each time the app comes to the front, "Session start" when it comes back after 30 minutes or more (and at its
+   * first start). Calling triggerInAppOnAppOpen() / triggerInAppOnSessionStart() as well does no harm: a second
+   * trigger within a few seconds is ignored. False: only your own calls trigger them.
+   */
+  autoInAppTriggers?: boolean;
+  /**
    * Returns the signed user token for the signed-in user, or null when no
    * user is signed in (optional). The same function you pass to Abrova Chat
    * works here. Can also be set later with `setTokenProvider()`.
@@ -261,9 +274,17 @@ declare class AbrovaPush {
 
   /**
    * Called when notifications are turned on or off (checked at init and each time the app comes back to the
-   * front, e.g. from Settings). Show your own "Turn on notifications" hint and call openNotificationSettings().
+   * front, e.g. from Settings), and once right away with the current state (it is checked at start, often before
+   * the app listens). Show your own "Turn on notifications" hint and call openNotificationSettings().
    */
   onNotificationPermissionChanged(callback: (enabled: boolean) => void): () => void;
+
+  /**
+   * Asks the user to allow notifications (Android 13+ and iOS show their prompt once; after that the system answers
+   * at once with the user's choice). For apps that set askNotificationPermission: false. The answer arrives on
+   * onNotificationPermissionChanged().
+   */
+  requestNotificationPermission(): Promise<void>;
 
   /**
    * Set callback for connection state changes

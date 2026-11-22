@@ -105,7 +105,9 @@ class AbrovaPushReactNative: RCTEventEmitter {
             autoRefresh: configDict["autoRefresh"] as? Bool ?? true,
             wrapperSdkName: configDict["wrapperSdkName"] as? String,
             wrapperSdkVersion: configDict["wrapperSdkVersion"] as? String,
-            sendDiagnostics: configDict["sendDiagnostics"] as? Bool ?? true
+            sendDiagnostics: configDict["sendDiagnostics"] as? Bool ?? true,
+            askNotificationPermission: configDict["askNotificationPermission"] as? Bool ?? true,
+            autoInAppTriggers: configDict["autoInAppTriggers"] as? Bool ?? true
         )
 
         self.showNotificationInForeground = configDict["showNotificationInForeground"] as? Bool ?? true
@@ -541,6 +543,11 @@ class AbrovaPushReactNative: RCTEventEmitter {
     @objc(areNotificationsEnabled:rejecter:)
     func areNotificationsEnabled(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
         AbrovaPush.shared.areNotificationsEnabled { enabled in resolve(enabled) }
+    }
+
+    @objc(requestNotificationPermission:rejecter:)
+    func requestNotificationPermission(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        AbrovaPush.shared.requestNotificationPermission { _ in resolve(nil) }
     }
 
     @objc(openNotificationSettings:rejecter:)

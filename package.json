@@ -22,6 +22,8 @@
   ],
   "scripts": {
     "typescript": "tsc --noEmit",
+    "types": "node scripts/build-types.js",
+    "types-check": "node scripts/build-types.js --check",
     "version-sync": "node scripts/sync-version.js",
     "version-check": "node scripts/sync-version.js --check",
     "version": "node scripts/sync-version.js && git add src/version.ts",

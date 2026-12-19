@@ -13,7 +13,8 @@ Requires `abrova-push-android:0.1.27` and `AbrovaPushSDK ~> 0.1.25`.
 - Android: the SDK did not compile with current React Native versions (`onActivityResult`, `onNewIntent`).
 - Android: a button press was lost when the app was swiped away but its process was still alive. `getInitialAction()` now
   returns it.
-- TypeScript: `onNotificationAction` and `onNotificationTapped` were missing from the type definitions.
+- TypeScript: the type definitions now have every method. Before, taps, button presses, the inbox, in-app messages and
+  A/B tests were missing.
 
 ## [0.1.26] - 2026-11-30
 Requires `abrova-push-android:0.1.26` and `AbrovaPushSDK ~> 0.1.24`.

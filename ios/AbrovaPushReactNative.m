@@ -81,6 +81,9 @@ RCT_EXTERN_METHOD(answerUserToken:(NSString *)requestId
 RCT_EXTERN_METHOD(getInitialMessage:(RCTPromiseResolveBlock)resolve
                   rejecter:(RCTPromiseRejectBlock)reject)
 
+RCT_EXTERN_METHOD(getInitialAction:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject)
+
 // MARK: - In-App Messages
 
 RCT_EXTERN_METHOD(fetchInAppMessages:(RCTPromiseResolveBlock)resolve

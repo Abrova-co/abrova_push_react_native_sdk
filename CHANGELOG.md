@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.27] - 2026-12-19
+Requires `abrova-push-android:0.1.27` and `AbrovaPushSDK ~> 0.1.25`.
+### Added
+- `notificationTag`: a new notification replaces the visible one that has the same tag (text, image, buttons, data
+  and link) and alerts again. An older push that arrives late never replaces a newer one. With
+  `notificationTagSilent` it updates quietly. Pushes without a tag, `collapseKey` and `threadId` work as before.
+- `AbrovaPush.getInitialAction()`: the notification button that opened the app, with the notification's title, body,
+  data and message id. Returned once; null when the app was not opened by a button. Call it after `init`.
+- iOS: images in notifications while the app is closed, with a Notification Service Extension in the iOS project.
+
 ## [0.1.26] - 2026-11-30
 Requires `abrova-push-android:0.1.26` and `AbrovaPushSDK ~> 0.1.24`.
 ### Fixed

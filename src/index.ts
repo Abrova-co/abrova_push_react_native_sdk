@@ -185,6 +185,10 @@ export interface AbrovaPushMessage {
   threadId?: string;
   /** Collapse key - replaces previous notification with same key (Android) */
   collapseKey?: string;
+  /** A new notification replaces the visible one with the same tag. */
+  notificationTag?: string;
+  /** With `notificationTag`: shown quietly (no sound, vibration or pop-up). */
+  notificationTagSilent?: boolean;
   /** iOS notification category for action buttons */
   category?: string;
   /**
@@ -927,6 +931,27 @@ class AbrovaPush {
   }
 
   /**
+   * The notification button that opened the app, with the notification's title, body, data and message id.
+   * Null when the app was not opened by a button; a press is returned once. A press while the app is running
+   * arrives in {@link onNotificationAction}.
+   */
+  async getInitialAction(): Promise<NotificationActionEvent | null> {
+    this.checkInitialized();
+    const action = await AbrovaPushNative.getInitialAction();
+    return action ? this.parseAction(action) : null;
+  }
+
+  private parseAction(data: any): NotificationActionEvent {
+    return {
+      actionId: data.actionId || '',
+      title: data.title,
+      body: data.body,
+      data: data.data,
+      messageId: data.messageId,
+    };
+  }
+
+  /**
    * Set log level for native SDK logging
    * @param level - Log level to set
    */
@@ -1104,13 +1129,7 @@ class AbrovaPush {
    */
   onNotificationAction(callback: OnNotificationActionCallback): () => void {
     return this.addEventListener('onNotificationAction', (data: any) => {
-      callback({
-        actionId: data.actionId || '',
-        title: data.title,
-        body: data.body,
-        data: data.data,
-        messageId: data.messageId,
-      });
+      callback(this.parseAction(data));
     });
   }
 
@@ -1526,6 +1545,8 @@ class AbrovaPush {
       sound: data.sound,
       threadId: data.threadId,
       collapseKey: data.collapseKey,
+      notificationTag: data.notificationTag,
+      notificationTagSilent: data.notificationTagSilent,
       category: data.category,
       channelId: data.channelId,
       channel: data.channel,

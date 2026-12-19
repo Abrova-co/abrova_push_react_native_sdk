@@ -250,6 +250,11 @@ declare class AbrovaPush {
   getInitialMessage(): Promise<AbrovaPushMessage | null>;
 
   /**
+   * The notification button that opened the app (null when none); a press is returned once
+   */
+  getInitialAction(): Promise<NotificationActionEvent | null>;
+
+  /**
    * Set log level
    */
   setLogLevel(level: LogLevel): Promise<void>;

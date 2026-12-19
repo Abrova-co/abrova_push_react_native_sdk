@@ -195,25 +195,7 @@ class AbrovaPushReactNativeModule(reactContext: ReactApplicationContext) :
 
                 override fun onNotificationAction(message: AbrovaPushMessage, actionId: String) {
                     Log.d(TAG, "Notification action: $actionId for ${message.title}")
-                    val map = Arguments.createMap().apply {
-                        putString("actionId", actionId)
-                        message.title?.let { putString("title", it) }
-                        message.body?.let { putString("body", it) }
-                        message.messageId?.let { putString("messageId", it) }
-                        message.data?.let { data ->
-                            val dataMap = Arguments.createMap()
-                            data.forEach { (k, v) ->
-                                when (v) {
-                                    is String -> dataMap.putString(k, v)
-                                    is Number -> dataMap.putDouble(k, v.toDouble())
-                                    is Boolean -> dataMap.putBoolean(k, v)
-                                    else -> dataMap.putString(k, v.toString())
-                                }
-                            }
-                            putMap("data", dataMap)
-                        }
-                    }
-                    sendEvent("onNotificationAction", map)
+                    sendEvent("onNotificationAction", actionToMap(message, actionId))
                 }
             })
 
@@ -491,6 +473,15 @@ class AbrovaPushReactNativeModule(reactContext: ReactApplicationContext) :
             }
         } catch (e: Exception) {
             promise.reject("INITIAL_MESSAGE_ERROR", e.message)
+        }
+    }
+
+    @ReactMethod
+    fun getInitialAction(promise: Promise) {
+        try {
+            promise.resolve(AbrovaPush.getInitialAction()?.let { actionToMap(it.message, it.actionId) })
+        } catch (e: Exception) {
+            promise.reject("INITIAL_ACTION_ERROR", e.message)
         }
     }
 
@@ -1072,6 +1063,27 @@ class AbrovaPushReactNativeModule(reactContext: ReactApplicationContext) :
             .emit(eventName, params)
     }
 
+    private fun actionToMap(message: AbrovaPushMessage, actionId: String): WritableMap {
+        return Arguments.createMap().apply {
+            putString("actionId", actionId)
+            message.title?.let { putString("title", it) }
+            message.body?.let { putString("body", it) }
+            message.messageId?.let { putString("messageId", it) }
+            message.data?.let { data ->
+                val dataMap = Arguments.createMap()
+                data.forEach { (k, v) ->
+                    when (v) {
+                        is String -> dataMap.putString(k, v)
+                        is Number -> dataMap.putDouble(k, v.toDouble())
+                        is Boolean -> dataMap.putBoolean(k, v)
+                        else -> dataMap.putString(k, v.toString())
+                    }
+                }
+                putMap("data", dataMap)
+            }
+        }
+    }
+
     private fun messageToMap(message: AbrovaPushMessage): WritableMap {
         return Arguments.createMap().apply {
             putString("title", message.title)
@@ -1085,6 +1097,8 @@ class AbrovaPushReactNativeModule(reactContext: ReactApplicationContext) :
             message.sound?.let { putString("sound", it) }
             message.threadId?.let { putString("threadId", it) }
             message.collapseKey?.let { putString("collapseKey", it) }
+            message.notificationTag?.let { putString("notificationTag", it) }
+            if (message.notificationTagSilent) putBoolean("notificationTagSilent", true)
             message.category?.let { putString("category", it) }
             message.channelId?.let { putString("channelId", it) }
             message.channel?.let { ch ->

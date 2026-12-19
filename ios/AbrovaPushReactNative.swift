@@ -295,6 +295,18 @@ class AbrovaPushReactNative: RCTEventEmitter {
         }
     }
 
+    @objc(getInitialAction:rejecter:)
+    func getInitialAction(resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
+        // Pressed before the app set the SDK up, or before JavaScript listened.
+        if let pressed = AbrovaPush.shared.getInitialAction() {
+            resolve(actionBody(pressed.action, pressed.message))
+        } else if !hasListeners, let i = pendingEvents.firstIndex(where: { $0.name == "onNotificationAction" }) {
+            resolve(pendingEvents.remove(at: i).body)
+        } else {
+            resolve(nil)
+        }
+    }
+
     // MARK: - In-App Messages
 
     @objc(fetchInAppMessages:rejecter:)
@@ -618,14 +630,18 @@ extension AbrovaPushReactNative: AbrovaPushDelegate {
     }
 
     func abrovaPush(_ abrovaPush: AbrovaPush, didReceiveNotificationAction action: NotificationAction, forMessage message: AbrovaPushMessage) {
+        emitEvent("onNotificationAction", body: actionBody(action, message))
+    }
+
+    private func actionBody(_ action: NotificationAction, _ message: AbrovaPushMessage) -> [String: Any] {
         let messageDict = message.toDictionary()
-        emitEvent("onNotificationAction", body: [
+        return [
             "actionId": action.id,
             "title": messageDict["title"] as Any,
             "body": messageDict["body"] as Any,
             "data": messageDict["data"] as Any,
             "messageId": messageDict["messageId"] as Any
-        ])
+        ]
     }
 }
 

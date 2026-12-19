@@ -327,6 +327,16 @@ declare class AbrovaPush {
   onAppState(callback: OnAppStateCallback): () => void;
 
   /**
+   * Set callback for notification button presses while the app is running
+   */
+  onNotificationAction(callback: (event: NotificationActionEvent) => void): () => void;
+
+  /**
+   * Set callback for notification taps while the app is running
+   */
+  onNotificationTapped(callback: (message: AbrovaPushMessage) => void): () => void;
+
+  /**
    * Set callback for app update detection
    */
   onAppUpdated(callback: OnAppUpdatedCallback): () => void;

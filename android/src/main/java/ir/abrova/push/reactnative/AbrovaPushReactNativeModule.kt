@@ -1011,14 +1011,12 @@ class AbrovaPushReactNativeModule(reactContext: ReactApplicationContext) :
 
     // ActivityEventListener — forward onNewIntent so taps from the shade after
     // a delay deliver onNotificationTapped / populate getInitialMessage.
-    override fun onActivityResult(activity: Activity?, requestCode: Int, resultCode: Int, data: Intent?) {
+    override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
         // No-op; only onNewIntent is relevant for this module.
     }
 
-    override fun onNewIntent(intent: Intent?) {
-        if (intent != null) {
-            AbrovaPush.handleNotificationIntent(intent)
-        }
+    override fun onNewIntent(intent: Intent) {
+        AbrovaPush.handleNotificationIntent(intent)
     }
 
     // ==================== Private Helpers ====================

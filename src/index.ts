@@ -693,6 +693,25 @@ type EventSubscription = { remove: () => void };
 
 const subscriptions: Map<string, EventSubscription> = new Map();
 
+// Android: after a swipe from recent apps the JS can live on while the screens, and their listeners, are gone.
+// A press or tap that then opens the app has no listener yet: it is kept for getInitialAction() / getInitialMessage(),
+// once, and not longer than the native SDK keeps one. (On iOS the native module keeps them.)
+const KEEP_MS = 10 * 60 * 1000;
+const kept: Map<string, { data: any; at: number }> = new Map();
+if (Platform.OS === 'android' && NativeModules.AbrovaPushReactNative) {
+  ['onNotificationAction', 'onNotificationTapped'].forEach((event) => {
+    eventEmitter.addListener(event, (data: any) => {
+      if (!subscriptions.has(event)) kept.set(event, { data, at: Date.now() });
+    });
+  });
+}
+
+function takeKept(event: string): any | null {
+  const item = kept.get(event);
+  kept.delete(event);
+  return item && Date.now() - item.at < KEEP_MS ? item.data : null;
+}
+
 // ============================================================================
 // AbrovaPush Class
 // ============================================================================
@@ -926,7 +945,7 @@ class AbrovaPush {
    */
   async getInitialMessage(): Promise<AbrovaPushMessage | null> {
     this.checkInitialized();
-    const message = await AbrovaPushNative.getInitialMessage();
+    const message = (await AbrovaPushNative.getInitialMessage()) ?? takeKept('onNotificationTapped');
     return message ? this.parseMessage(message) : null;
   }
 
@@ -937,7 +956,7 @@ class AbrovaPush {
    */
   async getInitialAction(): Promise<NotificationActionEvent | null> {
     this.checkInitialized();
-    const action = await AbrovaPushNative.getInitialAction();
+    const action = (await AbrovaPushNative.getInitialAction()) ?? takeKept('onNotificationAction');
     return action ? this.parseAction(action) : null;
   }
 
@@ -1527,7 +1546,8 @@ class AbrovaPush {
     // Return unsubscribe function
     return () => {
       subscription.remove();
-      subscriptions.delete(event);
+      // A newer listener may have taken its place.
+      if (subscriptions.get(event) === subscription) subscriptions.delete(event);
     };
   }
 

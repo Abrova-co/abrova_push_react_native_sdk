@@ -203,6 +203,22 @@ const message = await AbrovaPush.getInitialMessage();
 if (message) {
   // Navigate based on message.data
 }
+
+// The notification button that opened the app, returned once
+const pressed = await AbrovaPush.getInitialAction();
+if (pressed?.actionId === 'track') {
+  // Navigate based on pressed.data
+}
+```
+
+On Android, add this to your `MainActivity`, or a tap is lost when Android ended the process of an app that was still in
+recent apps:
+
+```kotlin
+override fun onNewIntent(intent: Intent) {
+  super.onNewIntent(intent)
+  setIntent(intent)
+}
 ```
 
 ## Topics

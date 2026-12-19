@@ -9,6 +9,11 @@ Requires `abrova-push-android:0.1.27` and `AbrovaPushSDK ~> 0.1.25`.
 - `AbrovaPush.getInitialAction()`: the notification button that opened the app, with the notification's title, body,
   data and message id. Returned once; null when the app was not opened by a button. Call it after `init`.
 - iOS: images in notifications while the app is closed, with a Notification Service Extension in the iOS project.
+### Fixed
+- Android: the SDK did not compile with current React Native versions (`onActivityResult`, `onNewIntent`).
+- Android: a button press was lost when the app was swiped away but its process was still alive. `getInitialAction()` now
+  returns it.
+- TypeScript: `onNotificationAction` and `onNotificationTapped` were missing from the type definitions.
 
 ## [0.1.26] - 2026-11-30
 Requires `abrova-push-android:0.1.26` and `AbrovaPushSDK ~> 0.1.24`.

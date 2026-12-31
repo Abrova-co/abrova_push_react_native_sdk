@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.28] - 2026-12-31
+Requires `abrova-push-android:0.1.28` and `AbrovaPushSDK ~> 0.1.26`.
+### Fixed
+- Android and iOS: In-app messages sent to specific users ("Users" audience) now reach them when the app sets the user with
+  `register(userId)` or `setUserId()` and does not use a signed user token. The user ID saved by an earlier launch is
+  used right away. After `clearUserId()` (logout) or when another user signs in, the previous user's messages are
+  dropped and the list is loaded again; this also happens when the request to the server fails.
+
 ## [0.1.27] - 2026-12-19
 Requires `abrova-push-android:0.1.27` and `AbrovaPushSDK ~> 0.1.25`.
 ### Added
